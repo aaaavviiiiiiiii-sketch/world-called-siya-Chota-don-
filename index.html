@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A World Called Siya — Chota Don</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <div id="loading-screen" class="overlay active">
+    <div class="loader-card">
+      <div class="loader-ring"></div>
+      <h1 class="title-font">A World Called Siya</h1>
+      <p class="subtitle">CHOTA DON EDITION</p>
+      <p id="loading-status">Building the magical island...</p>
+      <div class="progress-bar"><div id="loading-fill"></div></div>
+    </div>
+  </div>
+
+  <div id="main-menu" class="overlay">
+    <div class="menu-card">
+      <span class="badge">NEW YEAR 2027 SPECIAL</span>
+      <h1 class="title-font glow-text">A World Called Siya</h1>
+      <p class="subtitle">CHOTA DON • FOR SIYA &amp; AVESH</p>
+      <div id="menu-countdown" class="countdown-pill">Loading countdown...</div>
+      <div class="menu-buttons">
+        <button id="btn-play" class="btn-primary">Enter World</button>
+        <button id="btn-menu-memory" class="btn-glass">Memory House</button>
+        <button id="btn-menu-settings" class="btn-glass">Settings</button>
+      </div>
+      <p class="hint-text">Desktop: WASD + Shift + Space + Mouse Drag &nbsp;|&nbsp; Mobile: Joystick + Touch Drag</p>
+    </div>
+  </div>
+
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-pill location-pill">
+        <span class="dot"></span>
+        <span id="hud-location">Moonlight Beach</span>
+      </div>
+      <div class="hud-pill ny-pill" id="hud-ny-timer">2027: --:--:--</div>
+      <div class="hud-top-actions">
+        <button id="btn-sound" class="icon-btn" title="Toggle Sound">🔊</button>
+        <button id="btn-photo" class="icon-btn" title="Photo Mode">📸</button>
+        <button id="btn-map" class="icon-btn" title="World Map">🗺️</button>
+        <button id="btn-memory" class="icon-btn" title="Memory House">💌</button>
+        <button id="btn-activities" class="icon-btn" title="Activities">✨</button>
+        <button id="btn-settings" class="icon-btn" title="Settings">⚙️</button>
+      </div>
+    </div>
+
+    <div class="hud-side-left">
+      <div class="mini-stat">⭐ <span id="stat-stars">0</span>/<span id="stat-stars-total">12</span></div>
+      <div class="mini-stat">🏆 <span id="stat-achievements">0</span></div>
+      <div class="mini-stat" id="hud-avesh-mood">Avesh: Exploring</div>
+      <div class="mini-stat" id="hud-weather">☀️ Clear</div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <button id="btn-interact" class="interact-btn hidden">
+      <span id="interact-key">E</span>
+      <span id="interact-label">Interact</span>
+    </button>
+
+    <div id="mobile-controls">
+      <div id="joystick-zone">
+        <div id="joystick-base">
+          <div id="joystick-knob"></div>
+        </div>
+      </div>
+      <div class="mobile-action-pad">
+        <button id="btn-jump" class="action-circle">Jump</button>
+        <button id="btn-run" class="action-circle">Run</button>
+        <button id="btn-dance" class="action-circle">Dance</button>
+      </div>
+    </div>
+
+    <div id="photo-mode-bar" class="hidden">
+      <span>Photo Mode — Drag to orbit, pinch/scroll to zoom</span>
+      <button id="btn-capture-photo" class="btn-primary small">Save Snapshot</button>
+      <button id="btn-exit-photo" class="btn-glass small">Exit</button>
+    </div>
+  </div>
+
+  <div id="dialogue-box" class="dialogue-box hidden">
+    <div class="dialogue-header">
+      <span id="dialogue-speaker">Avesh</span>
+      <span id="dialogue-mood-tag" class="tag">Playful</span>
+      <button id="btn-speak" class="icon-btn tiny" title="Speak">🗣️</button>
+      <button id="btn-close-dialogue" class="icon-btn tiny">✕</button>
+    </div>
+    <p id="dialogue-text"></p>
+    <div id="dialogue-choices" class="dialogue-choices"></div>
+  </div>
+
+  <div id="modal-map" class="modal hidden">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h2 class="title-font">World Map — 23 Locations</h2>
+        <button class="close-modal icon-btn tiny">✕</button>
+      </div>
+      <div id="map-grid" class="map-grid"></div>
+    </div>
+  </div>
+
+  <div id="modal-activities" class="modal hidden">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h2 class="title-font">Activities, Pets &amp; World Controls</h2>
+        <button class="close-modal icon-btn tiny">✕</button>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="tab-activities">Activities</button>
+        <button class="tab-btn" data-tab="tab-pets">Pets</button>
+        <button class="tab-btn" data-tab="tab-weather">Weather &amp; Time</button>
+        <button class="tab-btn" data-tab="tab-ny">New Year 2027</button>
+      </div>
+      <div id="tab-activities" class="tab-content active">
+        <div id="activities-grid" class="card-grid"></div>
+      </div>
+      <div id="tab-pets" class="tab-content">
+        <div id="pets-grid" class="card-grid"></div>
+      </div>
+      <div id="tab-weather" class="tab-content">
+        <div class="controls-row">
+          <button class="btn-glass" data-weather="clear">☀️ Clear</button>
+          <button class="btn-glass" data-weather="rain">🌧️ Rain</button>
+          <button class="btn-glass" data-weather="snow">❄️ Snow</button>
+          <button class="btn-glass" data-weather="storm">⛈️ Thunderstorm</button>
+        </div>
+        <div class="slider-group">
+          <label for="time-slider">Time of Day: <span id="time-display">19:30</span></label>
+          <input type="range" id="time-slider" min="0" max="24" step="0.1" value="19.5" />
+          <label class="inline-check"><input type="checkbox" id="auto-time" checked /> Auto Day/Night Cycle</label>
+        </div>
+      </div>
+      <div id="tab-ny" class="tab-content">
+        <div class="ny-letter">
+          <h3>Happy New Year 2027, Siya (Chota Don) ✨</h3>
+          <p>
+            No matter how big this world gets, my favorite part of every year is still annoying you, making you laugh,
+            and watching you shine on your own terms. You don't have to stop being independent—I'll just keep
+            walking somewhere nearby, dropping terrible jokes and saving the best fireworks for you.
+          </p>
+          <p class="signature">— Avesh</p>
+          <div class="controls-row">
+            <button id="btn-launch-fireworks" class="btn-primary">Launch Fireworks Show</button>
+            <button id="btn-make-wish" class="btn-glass">Send a 2027 Wish</button>
+          </div>
+          <div id="wishes-list" class="wishes-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-memory" class="modal hidden">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h2 class="title-font">Memory House</h2>
+        <button class="close-modal icon-btn tiny">✕</button>
+      </div>
+      <p class="disclaimer">
+        Note: Memories added here are stored locally on <strong>this device/browser</strong> using LocalStorage &amp; IndexedDB.
+        They do not sync automatically across different devices.
+      </p>
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="mem-letters">Letters Room</button>
+        <button class="tab-btn" data-tab="mem-timeline">Timeline &amp; Notes</button>
+        <button class="tab-btn" data-tab="mem-gallery">Photo Gallery</button>
+      </div>
+      <div id="mem-letters" class="tab-content active">
+        <div id="letters-list" class="letters-list"></div>
+        <form id="form-letter" class="stack-form">
+          <input type="text" id="letter-title" placeholder="Letter title..." required />
+          <textarea id="letter-body" rows="3" placeholder="Write a personal note or letter..." required></textarea>
+          <button type="submit" class="btn-primary small">Save Letter</button>
+        </form>
+      </div>
+      <div id="mem-timeline" class="tab-content">
+        <div id="timeline-list" class="letters-list"></div>
+        <form id="form-timeline" class="stack-form">
+          <input type="date" id="timeline-date" required />
+          <input type="text" id="timeline-caption" placeholder="Memory caption..." required />
+          <button type="submit" class="btn-primary small">Add Memory</button>
+        </form>
+      </div>
+      <div id="mem-gallery" class="tab-content">
+        <div class="upload-row">
+          <label class="btn-glass small">
+            + Add Photo to Device
+            <input type="file" id="photo-upload" accept="image/*" hidden />
+          </label>
+          <input type="text" id="photo-caption" placeholder="Optional caption for next photo..." />
+        </div>
+        <div id="gallery-grid" class="gallery-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-settings" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="title-font">Settings &amp; Save</h2>
+        <button class="close-modal icon-btn tiny">✕</button>
+      </div>
+      <div class="settings-list">
+        <label class="setting-row">
+          <span>Graphics Quality</span>
+          <select id="setting-graphics">
+            <option value="low">Low (Best for Android)</option>
+            <option value="medium" selected>Medium (Balanced)</option>
+            <option value="high">High (Desktop)</option>
+          </select>
+        </label>
+        <label class="setting-row">
+          <span>Ambient Audio &amp; SFX</span>
+          <input type="checkbox" id="setting-audio" checked />
+        </label>
+        <label class="setting-row">
+          <span>Voice Synthesis (Hinglish/en-IN)</span>
+          <input type="checkbox" id="setting-voice" checked />
+        </label>
+        <div class="controls-row">
+          <button id="btn-save-game" class="btn-primary small">Save Progress</button>
+          <button id="btn-reset-game" class="btn-glass small">Reset Progress</button>
+        </div>
+        <p class="hint-text">Save data is stored locally in your browser.</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
